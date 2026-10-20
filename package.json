@@ -1,0 +1,62 @@
+{
+  "name": "shushot",
+  "version": "1.0.0",
+  "description": "Find and cover sensitive information in screenshots before you share them. Runs entirely in the browser.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Kunal Madan",
+  "homepage": "https://kunalm01.github.io/shushot/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kunalm01/shushot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kunalm01/shushot/issues"
+  },
+  "keywords": [
+    "redaction",
+    "privacy",
+    "screenshots",
+    "ocr",
+    "pii",
+    "secrets",
+    "offline",
+    "pwa",
+    "static site"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/serve.js --watch",
+    "test": "node --test 'test/unit/**/*.test.js'",
+    "test:e2e": "playwright test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && eslint --fix .",
+    "fixtures": "node scripts/make-fixtures.js",
+    "screenshot": "node scripts/screenshot.js"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.1.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "libphonenumber-js": "1.13.15",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
+    "zxing-wasm": "3.1.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@playwright/test": "1.64.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.13.0",
+    "gifenc": "1.0.3",
+    "globals": "17.13.0",
+    "playwright": "1.64.1",
+    "prettier": "3.9.10"
+  }
+}

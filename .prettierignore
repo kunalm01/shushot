@@ -1,0 +1,9 @@
+node_modules
+package-lock.json
+dist
+docs/*.png
+docs/*.gif
+test/fixtures
+test-results
+playwright-report
+.scratch

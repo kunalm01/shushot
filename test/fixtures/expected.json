@@ -1,0 +1,186 @@
+{
+  "chat.png": {
+    "words": "",
+    "expect": [
+      {
+        "type": "phone",
+        "text": "+91 98765 43210"
+      },
+      {
+        "type": "pin",
+        "text": "411001"
+      },
+      {
+        "type": "upi",
+        "text": "test.user@okaxis"
+      },
+      {
+        "type": "card",
+        "text": "4111 1111 1111 1111"
+      },
+      {
+        "type": "pan",
+        "text": "ABCPK1234F"
+      },
+      {
+        "type": "email",
+        "text": "sam.k@example.com"
+      },
+      {
+        "type": "face"
+      },
+      {
+        "type": "qr"
+      }
+    ],
+    "hidden": [
+      "98765",
+      "4111",
+      "ABCPK1234F",
+      "okaxis",
+      "sam.k@example.com"
+    ]
+  },
+  "terminal.png": {
+    "words": "",
+    "expect": [
+      {
+        "type": "awsKey",
+        "prefix": "AKIA"
+      },
+      {
+        "type": "awsSecret"
+      },
+      {
+        "type": "awsAccount",
+        "text": "123456789012"
+      },
+      {
+        "type": "arn"
+      },
+      {
+        "type": "apiKey",
+        "prefix": "sk-proj-"
+      },
+      {
+        "type": "apiKey",
+        "prefix": "ghp_"
+      },
+      {
+        "type": "jwt"
+      },
+      {
+        "type": "urlSecret",
+        "prefix": "a3YOU3"
+      },
+      {
+        "type": "ipv4",
+        "text": "203.0.113.10"
+      },
+      {
+        "type": "ipv6",
+        "text": "2001:db8::42"
+      }
+    ],
+    "hidden": [
+      "IOSFODNN7",
+      "lHCux5i6d8om",
+      "ffV9EhddMjZK",
+      "203.0.113.10"
+    ]
+  },
+  "profile.png": {
+    "words": "Asha Verma",
+    "expect": [
+      {
+        "type": "word",
+        "text": "Asha Verma"
+      },
+      {
+        "type": "dob",
+        "text": "14/08/1991"
+      },
+      {
+        "type": "phone",
+        "text": "+91 98765 43210"
+      },
+      {
+        "type": "email",
+        "text": "asha.verma@example.com"
+      },
+      {
+        "type": "aadhaar",
+        "text": "2345 6789 0124"
+      },
+      {
+        "type": "pan",
+        "text": "ABCPK1234F"
+      },
+      {
+        "type": "gstin",
+        "text": "27ABCPK1234F1Z5"
+      },
+      {
+        "type": "passport",
+        "text": "K1234567"
+      },
+      {
+        "type": "voterId",
+        "text": "ABC1234567"
+      },
+      {
+        "type": "plate",
+        "text": "MH 12 AB 1234"
+      },
+      {
+        "type": "account",
+        "text": "001234567890"
+      },
+      {
+        "type": "ifsc",
+        "text": "EXMP0001234"
+      },
+      {
+        "type": "zip",
+        "text": "62704"
+      },
+      {
+        "type": "postcode",
+        "text": "EC1A 1BB"
+      },
+      {
+        "type": "face"
+      },
+      {
+        "type": "barcode"
+      }
+    ],
+    "hidden": [
+      "ABCPK1234F",
+      "2345 6789",
+      "K1234567",
+      "EXMP0001234"
+    ]
+  },
+  "photo.jpg": {
+    "words": "",
+    "expect": [
+      {
+        "type": "secret",
+        "text": "hunter2024"
+      },
+      {
+        "type": "secret",
+        "text": "4821"
+      },
+      {
+        "type": "phone",
+        "text": "+44 20 7946 0018"
+      }
+    ],
+    "hidden": [
+      "hunter2024",
+      "7946"
+    ]
+  }
+}

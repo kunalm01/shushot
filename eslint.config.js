@@ -34,7 +34,7 @@ export default [
     },
   },
   {
-    files: ['src/app/**/*.js', 'src/main.js', 'src/theme-boot.js'],
+    files: ['src/app/**/*.js', 'src/ui/**/*.js', 'src/main.js', 'src/theme-boot.js'],
     languageOptions: { globals: globals.browser },
   },
   {

@@ -1,0 +1,167 @@
+/*
+ * Design tokens. Colours are defined once for light and redefined for dark, either from the
+ * system preference or from an explicit data-theme on <html>.
+ */
+
+@font-face {
+  font-family: 'Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2')
+    format('woff2');
+}
+
+:root {
+  --paper: #f3f1ea;
+  --surface: #fcfbf7;
+  --surface-2: #ece9e0;
+  --surface-3: #e3dfd4;
+  --line: #dcd7cb;
+  --line-strong: #bfb8a8;
+  --ink: #17171b;
+  --ink-2: #3a3935;
+  --muted: #65625a;
+  --ink-inverse: #fcfbf7;
+  --marker: #ffd23f;
+  --marker-ink: #17171b;
+  --focus: #2f5bea;
+  --ok: #1d7a4c;
+  --ok-fill: rgb(29 122 76 / 0.1);
+  --warn: #9a5800;
+  --warn-fill: rgb(214 140 20 / 0.12);
+  --danger: #b4321f;
+  --stage: #e7e3d8;
+  --stage-dot: rgb(23 23 27 / 0.09);
+  --shadow-sm: 0 1px 2px rgb(30 25 10 / 0.06);
+  --shadow: 0 1px 2px rgb(30 25 10 / 0.05), 0 10px 30px -14px rgb(30 25 10 / 0.25);
+  --shadow-pop: 0 2px 8px rgb(30 25 10 / 0.08), 0 28px 60px -20px rgb(30 25 10 / 0.38);
+
+  /* One hue per category, used for review outlines and list markers. */
+  --c-phone: oklch(0.58 0.19 35);
+  --c-address: oklch(0.56 0.14 150);
+  --c-id: oklch(0.52 0.2 290);
+  --c-financial: oklch(0.55 0.11 210);
+  --c-personal: oklch(0.56 0.2 355);
+  --c-secrets: oklch(0.6 0.15 70);
+  --c-faces: oklch(0.54 0.17 255);
+  --c-codes: oklch(0.48 0.03 260);
+  --c-manual: #17171b;
+
+  --font-sans: 'Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-xs: 6px;
+  --gutter: clamp(16px, 3.4vw, 36px);
+  --panel-w: 392px;
+  --masthead-h: 64px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #111113;
+    --surface: #18181b;
+    --surface-2: #202024;
+    --surface-3: #2a2a2f;
+    --line: #2c2c31;
+    --line-strong: #44444b;
+    --ink: #efede6;
+    --ink-2: #cfccc3;
+    --muted: #a19e95;
+    --ink-inverse: #121214;
+    --marker: #ffd23f;
+    --focus: #7c9bff;
+    --ok: #4fc58a;
+    --ok-fill: rgb(79 197 138 / 0.12);
+    --warn: #f0b04a;
+    --warn-fill: rgb(240 176 74 / 0.12);
+    --danger: #ff7a66;
+    --stage: #0b0b0d;
+    --stage-dot: rgb(239 237 230 / 0.07);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -14px rgb(0 0 0 / 0.7);
+    --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.5), 0 28px 60px -20px rgb(0 0 0 / 0.8);
+    --c-phone: oklch(0.74 0.16 40);
+    --c-address: oklch(0.75 0.14 150);
+    --c-id: oklch(0.72 0.15 290);
+    --c-financial: oklch(0.76 0.1 210);
+    --c-personal: oklch(0.74 0.16 355);
+    --c-secrets: oklch(0.8 0.14 80);
+    --c-faces: oklch(0.73 0.13 255);
+    --c-codes: oklch(0.72 0.03 260);
+    --c-manual: #efede6;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: #111113;
+  --surface: #18181b;
+  --surface-2: #202024;
+  --surface-3: #2a2a2f;
+  --line: #2c2c31;
+  --line-strong: #44444b;
+  --ink: #efede6;
+  --ink-2: #cfccc3;
+  --muted: #a19e95;
+  --ink-inverse: #121214;
+  --marker: #ffd23f;
+  --focus: #7c9bff;
+  --ok: #4fc58a;
+  --ok-fill: rgb(79 197 138 / 0.12);
+  --warn: #f0b04a;
+  --warn-fill: rgb(240 176 74 / 0.12);
+  --danger: #ff7a66;
+  --stage: #0b0b0d;
+  --stage-dot: rgb(239 237 230 / 0.07);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -14px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.5), 0 28px 60px -20px rgb(0 0 0 / 0.8);
+  --c-phone: oklch(0.74 0.16 40);
+  --c-address: oklch(0.75 0.14 150);
+  --c-id: oklch(0.72 0.15 290);
+  --c-financial: oklch(0.76 0.1 210);
+  --c-personal: oklch(0.74 0.16 355);
+  --c-secrets: oklch(0.8 0.14 80);
+  --c-faces: oklch(0.73 0.13 255);
+  --c-codes: oklch(0.72 0.03 260);
+  --c-manual: #efede6;
+  color-scheme: dark;
+}

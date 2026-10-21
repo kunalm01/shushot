@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      The policy allows scripts, styles, fonts, workers, data and the manifest only from this
+      site, so the page cannot send anything anywhere. 'wasm-unsafe-eval' lets the OCR, face
+      and barcode engines compile their WebAssembly; it does not allow JavaScript eval.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>shushot · cover what you shouldn't share</title>
+    <meta
+      name="description"
+      content="Drop a screenshot. shushot finds phone numbers, ID and card numbers, API keys, faces and QR codes, and covers them. Everything runs in your browser; nothing is uploaded."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="canonical" href="https://kunalm01.github.io/shushot/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="shushot" />
+    <meta property="og:title" content="shushot · cover what you shouldn't share" />
+    <meta
+      property="og:description"
+      content="Finds and covers phone numbers, IDs, card numbers, keys, faces and QR codes in screenshots. Runs on your device; nothing is uploaded."
+    />
+    <meta property="og:url" content="https://kunalm01.github.io/shushot/" />
+    <meta property="og:image" content="https://kunalm01.github.io/shushot/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A chat screenshot before and after shushot covered its phone number, card number and face"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://kunalm01.github.io/shushot/assets/og.png" />
+    <script src="theme-boot.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <svg width="0" height="0" class="visually-hidden" aria-hidden="true">
+      <symbol id="i-mark" viewBox="0 0 32 32">
+        <path
+          d="M4 11V7.5A3.5 3.5 0 0 1 7.5 4H11M21 4h3.5A3.5 3.5 0 0 1 28 7.5V11M28 21v3.5a3.5 3.5 0 0 1-3.5 3.5H21M11 28H7.5A3.5 3.5 0 0 1 4 24.5V21"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        />
+        <rect x="8.5" y="12.8" width="15" height="6.4" rx="1.6" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"
+        />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+      </symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24">
+        <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+        <path d="M6.5 10h1M10.5 10h1M14.5 10h1M8 14h8" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+        <circle cx="16" cy="7" r="2.2" />
+        <circle cx="10" cy="17" r="2.2" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path
+          d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 14.5v3a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-3"
+        />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
+        <path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5" />
+      </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M9 14 4.5 9.5 9 5" />
+        <path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3" />
+      </symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24">
+        <path d="m15 14 4.5-4.5L15 5" />
+        <path d="M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3" />
+      </symbol>
+      <symbol id="i-box" viewBox="0 0 24 24">
+        <rect x="4" y="6" width="16" height="12" rx="1.5" stroke-dasharray="3 2.4" />
+        <path d="M12 9.5v5M9.5 12h5" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4.5 7h15M10 7V5h4v2M6.5 7l1 12.5h9l1-12.5" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 4 2.8 19.5h18.4z" />
+        <path d="M12 10v4.2M12 17.2v.1" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m8 10 4 4 4-4" />
+      </symbol>
+    </svg>
+
+    <div class="app" id="app">
+      <header class="masthead">
+        <a class="brand" href="./" aria-label="shushot, start over">
+          <svg class="brand__mark" aria-hidden="true"><use href="#i-mark" /></svg>
+          <span class="brand__word">shushot</span>
+        </a>
+        <button type="button" class="local-badge" id="privacy-button" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+          <span>Runs on your device</span>
+        </button>
+        <div class="masthead__actions">
+          <button
+            type="button"
+            class="button button--quiet button--small"
+            id="rules-button"
+            aria-haspopup="dialog"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#i-sliders" /></svg>
+            <span>Rules</span>
+          </button>
+          <button
+            type="button"
+            class="icon-button"
+            id="shortcuts-button"
+            aria-haspopup="dialog"
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#i-keyboard" /></svg>
+          </button>
+          <button type="button" class="icon-button" id="theme-toggle" aria-label="Switch to dark theme">
+            <svg class="icon" aria-hidden="true"><use href="#i-moon" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <section class="intake" id="intake" aria-labelledby="intake-title">
+          <div class="intake__copy">
+            <p class="eyebrow">Screenshot redaction that never leaves your device</p>
+            <h1 class="intake__title" id="intake-title">
+              Share the screenshot, not the <span class="redacted">secrets</span>.
+            </h1>
+            <p class="intake__lede">
+              shushot reads your screenshots, finds phone numbers, ID and card numbers, API keys, faces and QR
+              codes, and covers them before you send the image on. It all happens in this tab. Nothing is
+              uploaded.
+            </p>
+          </div>
+
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone__art" aria-hidden="true">
+              <span class="art-line art-line--short"></span>
+              <span class="art-line"><span class="art-bar"></span></span>
+              <span class="art-line art-line--mid"><span class="art-bar art-bar--short"></span></span>
+              <span class="art-line art-line--short"></span>
+            </div>
+            <p class="dropzone__title">Drop screenshots here</p>
+            <p class="dropzone__hint">
+              or paste with <kbd data-mod>Ctrl</kbd> <kbd>V</kbd>. PNG, JPEG, WebP, GIF or BMP, as many as you
+              like.
+            </p>
+            <div class="dropzone__actions">
+              <button type="button" class="button button--primary" id="choose-button">
+                <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>
+                <span>Choose images</span>
+              </button>
+              <button type="button" class="button button--outline" id="sample-button">
+                Try sample screenshots
+              </button>
+            </div>
+            <input
+              type="file"
+              id="file-input"
+              class="visually-hidden"
+              accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
+              multiple
+              tabindex="-1"
+              aria-hidden="true"
+            />
+          </div>
+
+          <ul class="finds" aria-label="What shushot looks for">
+            <li><span class="dot dot--phone"></span>Phone numbers</li>
+            <li><span class="dot dot--id"></span>Aadhaar, PAN, GSTIN</li>
+            <li><span class="dot dot--financial"></span>Cards, UPI, IFSC</li>
+            <li><span class="dot dot--personal"></span>Emails, birth dates, names</li>
+            <li><span class="dot dot--secrets"></span>API keys, tokens, IPs</li>
+            <li><span class="dot dot--faces"></span>Faces</li>
+            <li><span class="dot dot--codes"></span>QR codes</li>
+          </ul>
+
+          <ol class="steps" aria-label="How it works">
+            <li>
+              <span class="steps__n">1</span>
+              <div>
+                <strong>Add screenshots.</strong> Drop, paste or pick them. Text is read with OCR right here.
+              </div>
+            </li>
+            <li>
+              <span class="steps__n">2</span>
+              <div>
+                <strong>Check what was found.</strong> Untick anything that is fine to show, or drag to cover
+                more.
+              </div>
+            </li>
+            <li>
+              <span class="steps__n">3</span>
+              <div>
+                <strong>Download or copy.</strong> Covered pixels are flattened and metadata such as GPS
+                location is removed.
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="workspace" id="workspace" hidden aria-label="Review">
+          <div class="strip">
+            <div class="strip__list" id="strip" role="tablist" aria-label="Screenshots"></div>
+            <button type="button" class="strip__add" id="add-button" title="Add more screenshots (O)">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+              <span>Add</span>
+            </button>
+          </div>
+
+          <div class="workspace__body">
+            <section class="stage" aria-label="Screenshot">
+              <div class="toolbar" role="toolbar" aria-label="Review tools">
+                <div class="segmented" role="group" aria-label="View">
+                  <button type="button" data-view="review" aria-pressed="true" title="Show what was found">
+                    Review
+                  </button>
+                  <button
+                    type="button"
+                    data-view="preview"
+                    aria-pressed="false"
+                    title="Show the covered result (P)"
+                  >
+                    Preview
+                  </button>
+                </div>
+                <span class="toolbar__hint" id="toolbar-hint">Drag on the image to cover anything else.</span>
+                <div class="toolbar__group">
+                  <button
+                    type="button"
+                    class="icon-button"
+                    id="add-box-button"
+                    aria-label="Add a box"
+                    title="Add a box (B)"
+                  >
+                    <svg class="icon" aria-hidden="true"><use href="#i-box" /></svg>
+                  </button>
+                  <button type="button" class="icon-button" id="undo-button" aria-label="Undo" title="Undo">
+                    <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>
+                  </button>
+                  <button type="button" class="icon-button" id="redo-button" aria-label="Redo" title="Redo">
+                    <svg class="icon" aria-hidden="true"><use href="#i-redo" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="viewer" id="viewer">
+                <div class="viewer__frame" id="frame">
+                  <canvas class="viewer__canvas" id="canvas"></canvas>
+                  <div class="viewer__marks" id="marks"></div>
+                  <div class="viewer__scan" id="scan" hidden>
+                    <div class="scan__card" role="status" aria-live="polite">
+                      <p class="scan__stage" id="scan-stage">Preparing</p>
+                      <div class="meter"><span class="meter__fill" id="scan-meter"></span></div>
+                      <p class="scan__note" id="scan-note"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <aside class="panel" aria-label="Findings and export">
+              <div class="panel__scroll">
+                <div class="summary" id="summary" aria-live="polite"></div>
+                <div class="notes" id="notes"></div>
+                <div class="groups" id="groups"></div>
+              </div>
+              <div class="panel__foot">
+                <div class="cover-style">
+                  <span class="cover-style__label" id="style-label">Cover with</span>
+                  <div
+                    class="segmented segmented--wide"
+                    role="group"
+                    aria-labelledby="style-label"
+                    id="style-picker"
+                  >
+                    <button type="button" data-style="solid" aria-pressed="true">Solid</button>
+                    <button type="button" data-style="blur" aria-pressed="false">Blur</button>
+                    <button type="button" data-style="pixelate" aria-pressed="false">Pixelate</button>
+                    <button type="button" data-style="label" aria-pressed="false">Label</button>
+                  </div>
+                  <p class="cover-style__note" id="style-note" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert" /></svg>
+                    <span
+                      >Blurred or pixelated text can sometimes be recovered. Solid fill is safest for
+                      text.</span
+                    >
+                  </p>
+                </div>
+                <div class="export" id="export">
+                  <button type="button" class="button button--primary button--block" id="download-button">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+                    <span id="download-label">Download</span>
+                  </button>
+                  <div class="export__row">
+                    <label class="visually-hidden" for="format-select">File format</label>
+                    <select class="select export__format" id="format-select">
+                      <option value="png">PNG</option>
+                      <option value="jpeg">JPEG</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="button button--outline"
+                      id="copy-button"
+                      title="Copy image (C)"
+                    >
+                      <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
+                      <span>Copy image</span>
+                    </button>
+                    <button type="button" class="button button--outline" id="download-each-button" hidden>
+                      Separately
+                    </button>
+                  </div>
+                </div>
+                <div class="done" id="done" hidden>
+                  <div class="done__icon">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+                  </div>
+                  <div class="done__copy">
+                    <p class="done__title" id="done-title">Ready to share</p>
+                    <p class="done__text" id="done-text"></p>
+                  </div>
+                  <button type="button" class="button button--quiet button--small" id="restart-button">
+                    Start over
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <footer class="colophon">
+        <span>No uploads, no accounts, no tracking. Works offline once loaded.</span>
+        <a href="https://github.com/kunalm01/shushot">Source on GitHub</a>
+      </footer>
+    </div>
+
+    <div class="drop-veil" id="drop-veil" hidden aria-hidden="true">
+      <div class="drop-veil__card">
+        <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>
+        <span>Drop to add screenshots</span>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="rules-dialog" aria-labelledby="rules-title">
+      <form method="dialog" id="rules-form">
+        <div class="dialog__head">
+          <h2 class="dialog__title" id="rules-title">Rules</h2>
+          <button type="submit" value="cancel" class="icon-button" aria-label="Close" formnovalidate>
+            <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="dialog__body">
+          <div class="field">
+            <label class="field__label" for="words-input">Words to always hide</label>
+            <textarea
+              class="textarea"
+              id="words-input"
+              spellcheck="false"
+              placeholder="Asha Verma&#10;Project Falcon&#10;falcon-internal"
+            ></textarea>
+            <p class="field__hint">
+              One per line or separated by commas: people, projects, customers. Close matches count too, so
+              OCR misreads are still caught.
+            </p>
+          </div>
+          <fieldset class="field rules__categories">
+            <legend class="field__label">Cover by default</legend>
+            <div class="rules__grid" id="rules-categories"></div>
+          </fieldset>
+          <label class="option">
+            <input type="checkbox" class="check" id="hindi-input" />
+            <span>
+              <span class="option__title">Read Hindi text</span>
+              <span class="option__hint"
+                >Finds names and labels written in Devanagari. Reading takes a little longer.</span
+              >
+            </span>
+          </label>
+          <div class="presets">
+            <div class="presets__head">
+              <h3 class="presets__title">Saved rules</h3>
+              <p class="field__hint" id="presets-note">Kept in this browser only.</p>
+            </div>
+            <ul class="presets__list" id="presets-list"></ul>
+            <div class="presets__save">
+              <label class="visually-hidden" for="preset-name">Name for these rules</label>
+              <input
+                class="input"
+                id="preset-name"
+                maxlength="60"
+                placeholder="Name, for example Work chats"
+              />
+              <button type="button" class="button button--outline" id="preset-save">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="dialog__foot">
+          <button type="submit" value="cancel" class="button button--quiet" formnovalidate>Cancel</button>
+          <button type="submit" value="apply" class="button button--primary" id="rules-apply">
+            Apply rules
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="shortcuts-title">Keyboard shortcuts</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="dialog__body">
+        <dl class="keys">
+          <div>
+            <dt><kbd data-mod>Ctrl</kbd> <kbd>V</kbd></dt>
+            <dd>Paste screenshots</dd>
+          </div>
+          <div>
+            <dt><kbd>O</kbd></dt>
+            <dd>Choose images</dd>
+          </div>
+          <div>
+            <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+            <dd>Previous or next screenshot</dd>
+          </div>
+          <div>
+            <dt><kbd>P</kbd></dt>
+            <dd>Switch between review and preview</dd>
+          </div>
+          <div>
+            <dt><kbd>B</kbd></dt>
+            <dd>Add a box to cover by hand</dd>
+          </div>
+          <div>
+            <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt>
+            <dd>Move the focused box. Hold <kbd>Shift</kbd> to resize, <kbd>Alt</kbd> for fine steps.</dd>
+          </div>
+          <div>
+            <dt><kbd>Delete</kbd></dt>
+            <dd>Remove the focused box</dd>
+          </div>
+          <div>
+            <dt><kbd>Space</kbd></dt>
+            <dd>Cover or uncover the focused item</dd>
+          </div>
+          <div>
+            <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt>
+            <dd>Solid, blur, pixelate or label</dd>
+          </div>
+          <div>
+            <dt><kbd data-mod>Ctrl</kbd> <kbd>Z</kbd></dt>
+            <dd>Undo</dd>
+          </div>
+          <div>
+            <dt><kbd data-mod>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd></dt>
+            <dd>Redo</dd>
+          </div>
+          <div>
+            <dt><kbd>C</kbd></dt>
+            <dd>Copy the covered image</dd>
+          </div>
+          <div>
+            <dt><kbd data-mod>Ctrl</kbd> <kbd>S</kbd></dt>
+            <dd>Download, as a ZIP when there are several</dd>
+          </div>
+          <div>
+            <dt><kbd>?</kbd></dt>
+            <dd>Show these shortcuts</dd>
+          </div>
+        </dl>
+      </div>
+    </dialog>
+
+    <dialog id="privacy-dialog" aria-labelledby="privacy-title">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="privacy-title">Your screenshots stay here</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="dialog__body prose">
+        <p>
+          shushot is a static page. Text recognition, face detection and code reading run in your browser from
+          files this site serves, so your images never travel anywhere.
+        </p>
+        <ul>
+          <li>
+            <strong>No uploads.</strong> A Content-Security-Policy blocks every connection to other sites, so
+            the page could not send your images even if it tried.
+          </li>
+          <li>
+            <strong>Flattened pixels.</strong> Covered areas are painted into the image itself, with no layer
+            to peel off.
+          </li>
+          <li>
+            <strong>Metadata removed.</strong> Exports are re-encoded, which drops EXIF data such as GPS
+            location, camera model and capture time.
+          </li>
+          <li>
+            <strong>Nothing kept.</strong> Images live in this tab's memory and are gone when you close it.
+          </li>
+        </ul>
+        <p class="field__hint">You can check this yourself in your browser's network panel.</p>
+      </div>
+    </dialog>
+  </body>
+</html>

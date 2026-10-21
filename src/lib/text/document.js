@@ -121,20 +121,27 @@ export function foldDigits(text) {
 
 const TOKEN_EDGE = /[A-Za-z0-9_\-+/=.%~]/;
 
-// A line ends in a long unbroken token that probably wrapped onto the next line, as long
-// keys and URLs do in terminals and chat bubbles.
-function wrapsInto(doc, line, next) {
-  const last = doc.words[line.words[line.words.length - 1]].text;
+// A line ends in a long unbroken token that wrapped onto the next line, as long keys and
+// URLs do in terminals and chat bubbles. Wrapping only happens when the line runs to the
+// right edge of its block, so a short line that happens to end in a long token is left alone.
+function wrapsInto(doc, line, next, blockRight) {
+  const lastWord = doc.words[line.words[line.words.length - 1]];
   const first = doc.words[next.words[0]].text;
-  return last.length >= 16 && TOKEN_EDGE.test(last[last.length - 1]) && TOKEN_EDGE.test(first[0]);
+  const last = lastWord.text;
+  const lineLeft = doc.words[line.words[0]].box[0];
+  const reachesEdge = lastWord.box[2] >= lineLeft + (blockRight - lineLeft) * 0.9;
+  return (
+    reachesEdge && last.length >= 16 && TOKEN_EDGE.test(last[last.length - 1]) && TOKEN_EDGE.test(first[0])
+  );
 }
 
 /**
  * Flattens the document into one searchable string.
  *
  * Words on a line are joined by a space, lines by "\n" and blocks by "\n\n". With
- * `unwrap: true`, a line ending in a long token joins the next line with no separator, so a
- * key or URL that wrapped across lines can be matched as one string.
+ * `unwrap: true`, a line that runs to the right edge of its block and ends in a long token
+ * joins the next line with no separator, so a key or URL that wrapped across lines can be
+ * matched as one string.
  *
  * Returns { text, digits, word, offset, lineStarts, lineIndex }:
  *   text        the joined text after `normalizeText`
@@ -157,11 +164,17 @@ export function createView(doc, { unwrap = false } = {}) {
     }
   };
 
+  const blockRight = new Map();
+  for (const line of doc.lines) {
+    const right = doc.words[line.words[line.words.length - 1]].box[2];
+    blockRight.set(line.block, Math.max(blockRight.get(line.block) ?? 0, right));
+  }
+
   doc.lines.forEach((line, lineIndex) => {
     if (lineIndex > 0) {
       const prev = doc.lines[lineIndex - 1];
       if (prev.block !== line.block) pushSeparator('\n\n');
-      else if (!(unwrap && wrapsInto(doc, prev, line))) pushSeparator('\n');
+      else if (!(unwrap && wrapsInto(doc, prev, line, blockRight.get(line.block)))) pushSeparator('\n');
     }
     lineStarts.push(text.length);
     line.words.forEach((wordIndex, position) => {

@@ -24,6 +24,20 @@ import { TYPES } from './types.js';
 
 export const TEXT_DETECTORS = [phone, postal, indianIds, financial, personal, secrets];
 
+// Keys and tokens are single unbroken words. When OCR misreads a character inside one (a
+// zero read as "@", say), the pattern stops early; covering to the end of the word keeps
+// the rest of the secret hidden.
+const WHOLE_WORD_END = new Set(['apiKey', 'awsKey', 'awsSecret', 'jwt', 'secret', 'token']);
+
+function extendToWordEnd(doc, segments) {
+  const last = segments[segments.length - 1];
+  const word = doc.words[last.word].text;
+  // Stop before closing punctuation that surrounds a value, such as a quote or bracket.
+  const end = word.length - (word.match(/["'`)\]}>,;]+$/)?.[0].length ?? 0);
+  if (end > last.to) return [...segments.slice(0, -1), { ...last, to: end }];
+  return segments;
+}
+
 /**
  * Options:
  *   customWords  the words box contents, one phrase per line or comma
@@ -34,9 +48,9 @@ export function detectText(doc, options = {}) {
   const candidates = [];
   for (const detector of TEXT_DETECTORS) {
     for (const match of detector.detect(context)) {
-      const segments =
-        match.segments ?? rangeToSegments(views[match.view ?? 'plain'], match.start, match.end);
+      let segments = match.segments ?? rangeToSegments(views[match.view ?? 'plain'], match.start, match.end);
       if (segments.length === 0) continue;
+      if (WHOLE_WORD_END.has(match.type)) segments = extendToWordEnd(doc, segments);
       candidates.push({ ...match, segments, size: segmentSize(segments) });
     }
   }

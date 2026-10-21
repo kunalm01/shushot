@@ -69,8 +69,9 @@ test('JWTs with a decodable header', () => {
 });
 
 test('a JWT that wrapped onto two lines is covered on both', () => {
+  // A wrapped line runs to the edge of its block, so the second line is the shorter one.
   const jwt = fakeJwt();
-  const cut = 50;
+  const cut = jwt.length - 30;
   const found = firstOf(`token ${jwt.slice(0, cut)}\n${jwt.slice(cut)}`, 'jwt');
   assert.equal(found.text.replace('\n', ''), jwt);
   assert.equal(found.boxes.length, 2);
@@ -146,4 +147,11 @@ test('URLs with credentials or token parameters cover only the secret part', () 
   assert.deepEqual(textsOf('https://example.com/reset?token=Zm9vYmFyYmF6', 'urlSecret'), ['Zm9vYmFyYmF6']);
   assert.deepEqual(textsOf('https://example.com/search?q=token&page=2', 'urlSecret'), []);
   assert.deepEqual(textsOf('https://user@example.com/path', 'urlSecret'), []);
+});
+
+test('a token cut short by an OCR misread is covered to the end of its word', () => {
+  const jwt = fakeJwt();
+  const broken = `${jwt.slice(0, -10)}@${jwt.slice(-9)}"`;
+  const found = firstOf(`curl -H "Authorization: Bearer ${broken}`, 'jwt');
+  assert.equal(found.text, broken.slice(0, -1));
 });

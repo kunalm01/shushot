@@ -38,7 +38,8 @@ const PREFIXED_KEYS = [
 
 const BEARER = /\bBearer ([A-Za-z0-9._~+/-]{16,}=*)/g;
 
-const JWT = /\beyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{10,}/g;
+// OCR sometimes reads a zero as "@", so the payload and signature accept it too.
+const JWT = /\beyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_@-]{5,}\.[A-Za-z0-9_@-]{10,}/g;
 
 const PEM_BEGIN = /-*\s*BEGIN ((?:RSA|EC|DSA|OPENSSH|ENCRYPTED|PGP) )?PRIVATE KEY( BLOCK)?\s*-*/;
 const PEM_END = /END ((?:RSA|EC|DSA|OPENSSH|ENCRYPTED|PGP) )?PRIVATE KEY/;
@@ -225,7 +226,9 @@ function detectKeys(unwrapped) {
       end: m.index + m[0].length,
       type: 'jwt',
       detail: valid ? 'Header decodes' : 'JWT shape',
-      confidence: valid ? 0.97 : 0.8,
+      // Two base64 JSON objects ("eyJ") joined by dots are distinctive even when OCR errors
+      // stop the header from decoding.
+      confidence: valid ? 0.97 : 0.94,
     });
   }
   return found;

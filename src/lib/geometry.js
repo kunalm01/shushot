@@ -102,10 +102,10 @@ function positions(length, size, step) {
  */
 export function faceCover(rect, width, height) {
   const grown = {
-    x: rect.x - rect.w * 0.3,
-    y: rect.y - rect.h * 0.55,
-    w: rect.w * 1.6,
-    h: rect.h * 1.85,
+    x: rect.x - rect.w * 0.45,
+    y: rect.y - rect.h * 0.75,
+    w: rect.w * 1.9,
+    h: rect.h * 2.2,
   };
   return clipRect(grown, width, height);
 }

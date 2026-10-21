@@ -118,3 +118,10 @@ test('tesseract blocks become a document in original image coordinates', () => {
   assert.equal(doc.words[0].conf, 91);
   assert.deepEqual(doc.lines, [{ words: [0, 1], block: 0 }]);
 });
+
+test('a short line ending in a long token is not joined to the next line', () => {
+  const doc = makeDoc(
+    'aws_access_key_id = ABCDEFGHIJKLMNOPQRST\naws_secret_access_key = something-much-longer-here',
+  );
+  assert.match(createView(doc, { unwrap: true }).text, /QRST\naws_secret/);
+});

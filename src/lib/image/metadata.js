@@ -1,6 +1,8 @@
 /**
- * Reads the metadata embedded in a JPEG, PNG or WebP file: EXIF (including GPS location),
- * XMP, IPTC, text chunks, comments and colour profiles.
+ * Reads the identifying metadata embedded in a JPEG, PNG or WebP file: EXIF (including GPS
+ * location), XMP, IPTC, text chunks and comments. Colour profiles are not reported: they
+ * describe the display colours, say nothing about who or where, and browsers add a standard
+ * sRGB profile to the JPEGs they encode.
  *
  * shushot uses it to tell people what an export will remove, and the tests use it to check
  * that exports carry none of it. It only reads; it never changes a file.
@@ -47,7 +49,6 @@ export const METADATA_LABELS = {
   iptc: 'IPTC metadata',
   comment: 'Embedded comment',
   text: 'Embedded text',
-  icc: 'Colour profile',
 };
 
 function ascii(bytes, start, length) {
@@ -82,7 +83,6 @@ function readJpeg(bytes, add, result) {
     else if (marker === 0xe1 && ascii(body, 0, 28) === 'http://ns.adobe.com/xap/1.0/')
       add('xmp', METADATA_LABELS.xmp);
     else if (marker === 0xed) add('iptc', METADATA_LABELS.iptc);
-    else if (marker === 0xe2 && ascii(body, 0, 11) === 'ICC_PROFILE') add('icc', METADATA_LABELS.icc);
     else if (marker === 0xfe) add('comment', METADATA_LABELS.comment);
     i += 2 + length;
   }
@@ -100,7 +100,6 @@ function readPng(bytes, add, result) {
       if (keyword === 'XML:com.adobe.xmp') add('xmp', METADATA_LABELS.xmp);
       else add('text', METADATA_LABELS.text);
     } else if (type === 'tIME') add('datetime', METADATA_LABELS.datetime);
-    else if (type === 'iCCP') add('icc', METADATA_LABELS.icc);
     else if (type === 'IEND') break;
     i += 12 + length;
   }
@@ -114,7 +113,6 @@ function readWebp(bytes, add, result) {
     const data = bytes.subarray(i + 8, i + 8 + length);
     if (type === 'EXIF') readTiff(ascii(data, 0, 6) === 'Exif\0\0' ? data.subarray(6) : data, add, result);
     else if (type === 'XMP ') add('xmp', METADATA_LABELS.xmp);
-    else if (type === 'ICCP') add('icc', METADATA_LABELS.icc);
     i += 8 + length + (length % 2);
   }
 }

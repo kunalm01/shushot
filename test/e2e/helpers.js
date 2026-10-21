@@ -70,3 +70,56 @@ export async function closeOcr() {
 
 /** Text with whitespace removed, so OCR spacing does not decide a comparison. */
 export const squash = (text) => text.replace(/\s+/g, '');
+
+/**
+ * Counts the text pixels inside each rectangle of the original image that are not painted
+ * with the solid cover colour in the export. Text pixels are those that differ clearly from
+ * the rectangle's most common colour. Returns [{ rect, ink, uncovered }].
+ */
+export async function uncoveredInk(page, original, exported, rects) {
+  const toDataUrl = (bytes) => `data:image/png;base64,${Buffer.from(bytes).toString('base64')}`;
+  return page.evaluate(
+    async ({ a, b, rects }) => {
+      const load = async (src) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        const canvas = new OffscreenCanvas(img.width, img.height);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        return ctx.getImageData(0, 0, img.width, img.height);
+      };
+      const [before, after] = [await load(a), await load(b)];
+      const at = (img, x, y) => {
+        const i = (y * img.width + x) * 4;
+        return [img.data[i], img.data[i + 1], img.data[i + 2]];
+      };
+      const diff = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]);
+      const FILL = [0x17, 0x17, 0x1b];
+      return rects.map((rect) => {
+        const counts = new Map();
+        for (let y = rect.y; y < rect.y + rect.h; y += 1) {
+          for (let x = rect.x; x < rect.x + rect.w; x += 1) {
+            const key = at(before, x, y).join(',');
+            counts.set(key, (counts.get(key) ?? 0) + 1);
+          }
+        }
+        const bg = [...counts.entries()]
+          .sort((p, q) => q[1] - p[1])[0][0]
+          .split(',')
+          .map(Number);
+        let ink = 0;
+        let uncovered = 0;
+        for (let y = rect.y; y < rect.y + rect.h; y += 1) {
+          for (let x = rect.x; x < rect.x + rect.w; x += 1) {
+            if (diff(at(before, x, y), bg) < 120) continue;
+            ink += 1;
+            if (diff(at(after, x, y), FILL) > 30) uncovered += 1;
+          }
+        }
+        return { rect, ink, uncovered };
+      });
+    },
+    { a: toDataUrl(original), b: toDataUrl(exported), rects },
+  );
+}

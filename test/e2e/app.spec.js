@@ -10,6 +10,7 @@ import {
   readText,
   recordRequests,
   squash,
+  uncoveredInk,
   waitForAnalysis,
 } from './helpers.js';
 
@@ -34,7 +35,7 @@ async function exportOne(page) {
   return { file, name: download.suggestedFilename(), bytes: new Uint8Array(await readFile(file)) };
 }
 
-for (const name of ['chat.png', 'terminal.png', 'profile.png']) {
+for (const name of ['chat.png', 'terminal.png', 'profile.png', 'team.png']) {
   test(`${name}: finds what it should, and the export hides it`, async ({ page, baseURL }) => {
     const requests = recordRequests(page);
     const spec = expected[name];
@@ -44,6 +45,7 @@ for (const name of ['chat.png', 'terminal.png', 'profile.png']) {
 
     const found = await listedFindings(page);
     expectFindings(found, spec.expect);
+    if (spec.faces !== null) expect(found.filter((f) => f.type === 'face')).toHaveLength(spec.faces);
     for (const want of spec.expect) {
       const match = found.find((f) => f.type === want.type);
       expect(match.checked, `${want.type} is covered by default`).toBe(true);
@@ -54,6 +56,13 @@ for (const name of ['chat.png', 'terminal.png', 'profile.png']) {
     expect(inspectMetadata(bytes).items).toEqual([]);
     const text = squash(await readText(file));
     for (const hidden of spec.hidden) expect(text, `"${hidden}" is unreadable`).not.toContain(squash(hidden));
+
+    // Every pixel of every sensitive value's text is painted over, edges included.
+    const coverage = await uncoveredInk(page, await readFile(fixture(name)), bytes, spec.secrets);
+    for (const { rect, ink, uncovered } of coverage) {
+      expect(ink, `text found at ${JSON.stringify(rect)}`).toBeGreaterThan(0);
+      expect(uncovered, `uncovered text pixels at ${JSON.stringify(rect)}`).toBe(0);
+    }
 
     const foreign = requests.filter((url) => !url.startsWith(baseURL) && !/^(blob|data):/.test(url));
     expect(foreign).toEqual([]);

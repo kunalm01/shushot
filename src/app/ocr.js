@@ -1,5 +1,6 @@
 import { createWorker } from 'tesseract.js';
 import { fromTesseract } from '../lib/text/document.js';
+import { refineWordBoxes } from '../lib/text/refine.js';
 
 /**
  * Text recognition with tesseract.js, which runs the Tesseract engine as WebAssembly in its
@@ -78,13 +79,14 @@ export function createOcr(base) {
     const worker = await engine.ready;
     const scale = ocrScale(bitmap.width, bitmap.height);
     const canvas = new OffscreenCanvas(Math.round(bitmap.width * scale), Math.round(bitmap.height * scale));
-    const ctx = canvas.getContext('2d', { willReadFrequently: Boolean(masks?.length) });
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     blankOut(ctx, masks ?? [], scale);
     const blob = await canvas.convertToBlob({ type: 'image/png' });
     const { data } = await worker.recognize(blob, {}, { blocks: true, text: false });
-    return fromTesseract(data.blocks, { width: bitmap.width, height: bitmap.height, scale });
+    const doc = fromTesseract(data.blocks, { width: bitmap.width, height: bitmap.height, scale });
+    return refineWordBoxes(doc, ctx.getImageData(0, 0, canvas.width, canvas.height), scale);
   }
 
   return {

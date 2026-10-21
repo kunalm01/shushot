@@ -267,10 +267,14 @@ function readyImages() {
 
 function exportSummary(images, verb) {
   const covered = images.reduce((n, image) => n + coverRegionsCount(image), 0);
-  const metadata = new Set(images.flatMap((i) => i.metadata.items.map((m) => midSentence(m.label))));
-  const meta = metadata.size
-    ? ` Removed ${[...metadata].slice(0, 3).join(', ')}.`
-    : ' No metadata carried over.';
+  // GPS first, since it is the one people most need to know about.
+  const kinds = new Map();
+  for (const item of images.flatMap((i) => i.metadata.items))
+    if (!kinds.has(item.key)) kinds.set(item.key, item);
+  const labels = [...kinds.values()]
+    .sort((a, b) => (b.key === 'gps') - (a.key === 'gps'))
+    .map((m) => midSentence(m.label));
+  const meta = labels.length ? ` Removed ${labels.slice(0, 3).join(', ')}.` : ' No metadata carried over.';
   return {
     title: verb,
     text: `${plural(images.length, 'image')}, ${plural(covered, 'area')} covered.${meta}`,

@@ -965,9 +965,9 @@ main {
 }
 .done {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: var(--radius);
   background: var(--ok-fill);
 }
@@ -975,8 +975,8 @@ main {
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--ok);
   color: var(--surface);
@@ -989,8 +989,26 @@ main {
   min-width: 0;
 }
 .done__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   font-weight: 600;
   font-size: 14px;
+}
+.done__restart {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.done__restart:hover {
+  color: var(--ink);
 }
 .done__text {
   color: var(--ink-2);
@@ -1224,8 +1242,18 @@ main {
   .panel__foot {
     position: sticky;
     bottom: 0;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     box-shadow: 0 -10px 24px -18px rgb(0 0 0 / 0.35);
+  }
+  .cover-style__label {
+    display: none;
+  }
+  .panel__foot .button {
+    min-height: 38px;
+  }
+  .export__row .button span {
+    white-space: nowrap;
   }
   .toolbar {
     padding: 8px 16px;

@@ -79,6 +79,8 @@ const LICENSES = [
   ['node_modules/@mediapipe/tasks-vision/README.md', 'vendor/mediapipe/README.md'],
   ['vendor/models/README.md', 'vendor/models/README.md'],
   ['node_modules/zxing-wasm/LICENSE', 'vendor/zxing/LICENSE'],
+  ['node_modules/libphonenumber-js/LICENSE', 'vendor/LICENSE-libphonenumber-js'],
+  ['node_modules/@fontsource/ibm-plex-sans/LICENSE', 'fonts/LICENSE-ibm-plex'],
 ];
 
 const STATIC_FILES = ['index.html', 'manifest.webmanifest', 'src/theme-boot.js:theme-boot.js'];

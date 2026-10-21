@@ -7,13 +7,17 @@ import { faceCover, suppressOverlaps, tilePlan } from '../lib/geometry.js';
  *
  * The model looks at a 128 px square, so a 60 px avatar in a 1920 px screenshot is too
  * small to see in one pass. The image is therefore also scanned in overlapping tiles at
- * three sizes, and the hits are merged.
+ * three sizes, the hits are merged, and each hit from a tile is confirmed on a second crop.
  */
 
-const TILE_SIZES = [768, 384, 192];
-// Tiles see more background than the full image, so they need a surer hit to count.
+const TILE_SIZES = [768, 384, 192, 128];
+// Tiles see more background than the full image, so they need a surer hit to count. A tile
+// hit is then looked at again on crops 1.8, 2.6 and 4 times its size around it.
 const MIN_SCORE_FULL = 0.5;
 const MIN_SCORE_TILE = 0.65;
+const CONFIRM_FRAMES = [1.8, 2.6, 4];
+const MIN_MEAN_CONFIRM = 0.73;
+const MIN_WIDE_CONFIRM = 0.7;
 // Above this many pixels the smallest tiles cost more than they find.
 const SMALL_TILE_PIXEL_LIMIT = 6_000_000;
 
@@ -32,6 +36,40 @@ function loadDetector(base) {
     detectorPromise = null;
   });
   return detectorPromise;
+}
+
+/** The detector's best score for a face centred in `rect`, on a crop `factor` times its size. */
+function confirmScore(detector, bitmap, rect, canvas, ctx, factor) {
+  const side = Math.max(rect.w, rect.h) * factor;
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  const x = Math.max(0, cx - side / 2);
+  const y = Math.max(0, cy - side / 2);
+  const w = Math.min(bitmap.width - x, side);
+  const h = Math.min(bitmap.height - y, side);
+  const scale = Math.max(w, h) / 256;
+  canvas.width = Math.round(w / scale);
+  canvas.height = Math.round(h / scale);
+  ctx.drawImage(bitmap, x, y, w, h, 0, 0, canvas.width, canvas.height);
+  let best = 0;
+  for (const detection of detector.detect(canvas).detections) {
+    const box = detection.boundingBox;
+    if (!box) continue;
+    const bx = x + (box.originX + box.width / 2) * scale;
+    const by = y + (box.originY + box.height / 2) * scale;
+    if (bx > rect.x && bx < rect.x + rect.w && by > rect.y && by < rect.y + rect.h) {
+      best = Math.max(best, detection.categories?.[0]?.score ?? 0);
+    }
+  }
+  return best;
+}
+
+// A real face is found again at every framing, including a wide one where it is small.
+// Patterns that look like a face in one tile (sticky notes, icons) fade as the crop widens.
+function confirm(detector, bitmap, rect, canvas, ctx) {
+  const scores = CONFIRM_FRAMES.map((factor) => confirmScore(detector, bitmap, rect, canvas, ctx, factor));
+  const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+  return mean >= MIN_MEAN_CONFIRM && scores[scores.length - 1] >= MIN_WIDE_CONFIRM;
 }
 
 /**
@@ -66,6 +104,7 @@ export async function findFaces(bitmap, base) {
       if (!box || score < minScore) continue;
       hits.push({
         score,
+        fromTile: index > 0,
         rect: {
           x: tile.x + box.originX * scale,
           y: tile.y + box.originY * scale,
@@ -76,7 +115,9 @@ export async function findFaces(bitmap, base) {
     }
   }
 
-  return suppressOverlaps(hits, 0.25).map(({ rect, score }) => ({
+  // Confirm before merging, so a tile hit that fails cannot displace a sound one.
+  const confirmed = hits.filter((hit) => !hit.fromTile || confirm(detector, bitmap, hit.rect, canvas, ctx));
+  return suppressOverlaps(confirmed, 0.25).map(({ rect, score }) => ({
     rect: faceCover(rect, width, height),
     score,
   }));

@@ -155,3 +155,22 @@ test('a token cut short by an OCR misread is covered to the end of its word', ()
   const found = firstOf(`curl -H "Authorization: Bearer ${broken}`, 'jwt');
   assert.equal(found.text, broken.slice(0, -1));
 });
+
+test('file names made of words, dates and an extension are not tokens', () => {
+  assert.deepEqual(textsOf('Project Notes_9_11_2026.md', 'token'), []);
+  assert.deepEqual(textsOf('team-roadmap-2026-q3-final.docx', 'token'), []);
+  assert.deepEqual(textsOf('backup_2026_10_22_0930.tar.gz', 'token'), []);
+});
+
+test('a random ID inside a link is found on its own', () => {
+  const id = `1${seededChars(32, 77)}`;
+  const found = firstOf(`files.example.com/drive/folders/${id}`, 'token');
+  assert.equal(found.text, id);
+  assert.equal(found.detail, 'Random ID in a link');
+  const viaHttps = firstOf(`https://files.example.com/d/${id}/view?usp=sharing`, 'token');
+  assert.equal(viaHttps.text, id);
+  assert.deepEqual(
+    textsOf('https://github.com/example-org/example-repo/actions/workflows/pages.yml', 'token'),
+    [],
+  );
+});

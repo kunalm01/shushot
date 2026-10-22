@@ -10,7 +10,7 @@ import { faceCover, suppressOverlaps, tilePlan } from '../lib/geometry.js';
  * three sizes, the hits are merged, and each hit from a tile is confirmed on a second crop.
  */
 
-const TILE_SIZES = [768, 384, 192, 128];
+const TILE_SIZES = [768, 384, 192, 128, 96];
 // Tiles see more background than the full image, so they need a surer hit to count. A tile
 // hit is then looked at again on crops 1.8, 2.6 and 4 times its size around it.
 const MIN_SCORE_FULL = 0.5;
@@ -18,8 +18,9 @@ const MIN_SCORE_TILE = 0.65;
 const CONFIRM_FRAMES = [1.8, 2.6, 4];
 const MIN_MEAN_CONFIRM = 0.73;
 const MIN_WIDE_CONFIRM = 0.7;
-// Above this many pixels the smallest tiles cost more than they find.
-const SMALL_TILE_PIXEL_LIMIT = 6_000_000;
+// The most detector passes one image may take. Small tiles find small faces but multiply
+// quickly on large screenshots, so the smallest sizes are dropped until the scan fits.
+const TILE_BUDGET = 900;
 
 let detectorPromise = null;
 
@@ -79,8 +80,12 @@ function confirm(detector, bitmap, rect, canvas, ctx) {
 export async function findFaces(bitmap, base) {
   const detector = await loadDetector(base);
   const { width, height } = bitmap;
-  const sizes = width * height > SMALL_TILE_PIXEL_LIMIT ? TILE_SIZES.slice(0, 2) : TILE_SIZES;
-  const tiles = tilePlan(width, height, sizes);
+  let sizes = TILE_SIZES;
+  let tiles = tilePlan(width, height, sizes);
+  while (tiles.length > TILE_BUDGET && sizes.length > 1) {
+    sizes = sizes.slice(0, -1);
+    tiles = tilePlan(width, height, sizes);
+  }
   const canvas = new OffscreenCanvas(1, 1);
   const ctx = canvas.getContext('2d');
   const hits = [];

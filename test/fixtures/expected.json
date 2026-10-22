@@ -41,6 +41,7 @@
       "sam.k@example.com"
     ],
     "faces": null,
+    "absent": [],
     "secrets": [
       {
         "x": 134,
@@ -128,6 +129,7 @@
       "203.0.113.10"
     ],
     "faces": null,
+    "absent": [],
     "secrets": [
       {
         "x": 241,
@@ -258,6 +260,7 @@
       "EXMP0001234"
     ],
     "faces": null,
+    "absent": [],
     "secrets": [
       {
         "x": 478,
@@ -374,6 +377,7 @@
       "meera.iyer"
     ],
     "faces": 5,
+    "absent": [],
     "secrets": [
       {
         "x": 332,
@@ -407,6 +411,53 @@
       }
     ]
   },
+  "files.png": {
+    "words": "",
+    "expect": [
+      {
+        "type": "token",
+        "prefix": "1fReHi"
+      }
+    ],
+    "hidden": [
+      "HiDuZoBxqh8Q"
+    ],
+    "faces": 1,
+    "absent": [
+      {
+        "type": "token",
+        "text": "Deployment Runbook"
+      },
+      {
+        "type": "token",
+        "text": "Meeting_notes_9_11_2026.md"
+      },
+      {
+        "type": "token",
+        "text": "architecture-overview-v2.drawio"
+      },
+      {
+        "type": "token",
+        "text": "release-checklist-2026-q3.docx"
+      },
+      {
+        "type": "token",
+        "text": "Budget_FY2026_draft.xlsx"
+      },
+      {
+        "type": "token",
+        "text": "onboarding-guide.pdf"
+      }
+    ],
+    "secrets": [
+      {
+        "x": 249,
+        "y": 18,
+        "w": 295,
+        "h": 17
+      }
+    ]
+  },
   "photo.jpg": {
     "words": "",
     "expect": [
@@ -428,6 +479,7 @@
       "7946"
     ],
     "faces": null,
+    "absent": [],
     "secrets": []
   }
 }

@@ -49,7 +49,9 @@ const PEM_BODY = /^[A-Za-z0-9+/=]{16,}$/;
 const LABELLED =
   /(?<![A-Za-z])(password|passwd|pwd|pass|passphrase|secret|client[_ -]?secret|api[_ -]?key|apikey|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|token|private[_ -]?key|pin)(?![A-Za-z])"?\s?[:=]\s?["']?([^\s"',;]{4,})/gi;
 
-const TOKEN = /(?<![A-Za-z0-9+/=_.~-])[A-Za-z0-9][A-Za-z0-9+/=_.~-]{19,}(?![A-Za-z0-9+/=_.~-])/g;
+// A token, or a whole link or path, so the random parts inside it can be checked one by one.
+const TOKEN_OR_LINK =
+  /(?<![A-Za-z0-9+/=_.~:?&#-])[A-Za-z0-9][A-Za-z0-9+/=_.~:?&#-]{19,}(?![A-Za-z0-9+/=_.~:?&#-])/g;
 const TOKEN_WORDS =
   /\b(secret|token|key|password|passwd|pwd|api|auth|credential|bearer|private|session|cookie|signature|sig)\b/i;
 
@@ -280,25 +282,43 @@ function detectLabelled(unwrapped) {
   return found;
 }
 
+// The random-looking parts of a token: the whole token, or when it is a path or link that
+// reads as words overall, the segments between its slashes and separators. A file ID inside
+// a share link ("drive.example.com/folders/1vLU9Lfz...") is found this way.
+function randomParts(token) {
+  if (/[/?&=#:]/.test(token)) {
+    const parts = [];
+    let from = 0;
+    for (const m of [...token.matchAll(/[/?&=#:]+/g), { index: token.length, 0: '' }]) {
+      const value = token.slice(from, m.index).replace(/[.=]+$/, '');
+      if (looksRandom(value)) parts.push({ offset: from, value, inLink: true });
+      from = m.index + m[0].length;
+    }
+    // Base64 secrets contain slashes too; when no segment stands out, judge the whole token.
+    if (parts.length || token.includes('://')) return parts;
+  }
+  return looksRandom(token) ? [{ offset: 0, value: token, inLink: false }] : [];
+}
+
 function detectTokens(unwrapped) {
   const found = [];
-  for (const m of matchAll(TOKEN, unwrapped.text)) {
+  for (const m of matchAll(TOKEN_OR_LINK, unwrapped.text)) {
     const token = m[0].replace(/[.=]+$/, '');
-    if (token.includes('://') || token.includes('@') || !looksRandom(token)) continue;
-    const start = m.index;
-    const end = start + token.length;
-    const labelled = hasContext(unwrapped, start, end, TOKEN_WORDS, { before: 40, above: 1 });
-    const hex = /^[0-9a-f]+$/i.test(token);
-    // Bare hex strings are often commit hashes or checksums, which are rarely secret.
-    const confidence = labelled ? 0.9 : hex ? 0.4 : 0.72;
-    found.push({
-      view: 'unwrapped',
-      start,
-      end,
-      type: 'token',
-      detail: hex ? 'Hex string' : `${token.length} random characters`,
-      confidence,
-    });
+    if (token.includes('@')) continue;
+    for (const part of randomParts(token)) {
+      const start = m.index + part.offset;
+      const end = start + part.value.length;
+      const labelled = hasContext(unwrapped, start, end, TOKEN_WORDS, { before: 40, above: 1 });
+      const hex = /^[0-9a-f]+$/i.test(part.value);
+      // Bare hex strings are often commit hashes or checksums, which are rarely secret.
+      const confidence = labelled ? 0.9 : hex ? 0.4 : 0.72;
+      const detail = hex
+        ? 'Hex string'
+        : part.inLink
+          ? 'Random ID in a link'
+          : `${part.value.length} random characters`;
+      found.push({ view: 'unwrapped', start, end, type: 'token', detail, confidence, exact: part.inLink });
+    }
   }
   return found;
 }

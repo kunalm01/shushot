@@ -35,7 +35,7 @@ async function exportOne(page) {
   return { file, name: download.suggestedFilename(), bytes: new Uint8Array(await readFile(file)) };
 }
 
-for (const name of ['chat.png', 'terminal.png', 'profile.png', 'team.png']) {
+for (const name of ['chat.png', 'terminal.png', 'profile.png', 'team.png', 'files.png']) {
   test(`${name}: finds what it should, and the export hides it`, async ({ page, baseURL }) => {
     const requests = recordRequests(page);
     const spec = expected[name];
@@ -46,6 +46,11 @@ for (const name of ['chat.png', 'terminal.png', 'profile.png', 'team.png']) {
     const found = await listedFindings(page);
     expectFindings(found, spec.expect);
     if (spec.faces !== null) expect(found.filter((f) => f.type === 'face')).toHaveLength(spec.faces);
+    for (const unwanted of spec.absent) {
+      expect(found, `no ${unwanted.type} finding for "${unwanted.text}"`).not.toContainEqual(
+        expect.objectContaining({ type: unwanted.type, text: unwanted.text }),
+      );
+    }
     for (const want of spec.expect) {
       const match = found.find((f) => f.type === want.type);
       expect(match.checked, `${want.type} is covered by default`).toBe(true);

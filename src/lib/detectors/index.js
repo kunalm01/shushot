@@ -13,7 +13,8 @@ import { TYPES } from './types.js';
  *
  * Each detector receives { doc, plain, unwrapped, options } and returns raw matches, either
  * a view range { start, end, view? } or word segments { segments }, plus
- * { type, confidence, detail? }. This module turns them into findings:
+ * { type, confidence, detail?, exact? }. `exact` keeps a key-like match from being
+ * extended to the end of its word, for an ID taken from the middle of a link. This module turns them into findings:
  *
  *   { id, type, category, label, tag, detail, confidence, text, segments, boxes }
  *
@@ -50,7 +51,7 @@ export function detectText(doc, options = {}) {
     for (const match of detector.detect(context)) {
       let segments = match.segments ?? rangeToSegments(views[match.view ?? 'plain'], match.start, match.end);
       if (segments.length === 0) continue;
-      if (WHOLE_WORD_END.has(match.type)) segments = extendToWordEnd(doc, segments);
+      if (WHOLE_WORD_END.has(match.type) && !match.exact) segments = extendToWordEnd(doc, segments);
       candidates.push({ ...match, segments, size: segmentSize(segments) });
     }
   }

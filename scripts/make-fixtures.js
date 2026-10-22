@@ -29,6 +29,8 @@ import {
   TEST_CARDS,
 } from '../test/helpers/fake.js';
 
+// Scenes the app offers under "Try sample screenshots".
+const SAMPLES = ['chat.png', 'terminal.png', 'profile.png'];
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixtures = path.join(root, 'test/fixtures');
 const samples = path.join(root, 'assets/samples');
@@ -320,6 +322,47 @@ function teamScene() {
   };
 }
 
+// A dark file browser: a share link with a random folder ID, file names built from words and
+// dates (which must not be mistaken for secrets) and a small account avatar.
+function filesScene() {
+  const folderId = `1${seededChars(32, 41)}`;
+  const files = [
+    ['Deployment Runbook', 'Oct 5', 'Test User', '24 KB'],
+    ['Meeting_notes_9_11_2026.md', 'Oct 3', 'Sam Taylor', '12 KB'],
+    ['architecture-overview-v2.drawio', 'Sep 24', 'Jo Park', '27 KB'],
+    ['release-checklist-2026-q3.docx', 'Sep 21', 'Test User', '53 KB'],
+    ['Budget_FY2026_draft.xlsx', 'Sep 18', 'Meera Iyer', '1.9 MB'],
+    ['onboarding-guide.pdf', 'Sep 12', 'Ravi Kumar', '15 KB'],
+  ];
+  const html = `<style>
+    body { margin: 0; background: #1f1f1f; ${FONT} color: #e3e3e3; }
+    .app { width: 1300px; }
+    .bar { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: #2b2b2b; }
+    .url { flex: 1; padding: 8px 16px; border-radius: 18px; background: #1f1f1f; font-size: 15px; color: #e3e3e3; }
+    .bar .avatar { width: 30px; height: 30px; border-radius: 50%; }
+    .crumbs { padding: 22px 28px 10px; font-size: 24px; }
+    table { width: calc(100% - 56px); margin: 0 28px 24px; border-collapse: collapse; font-size: 15px; }
+    th { text-align: left; font-weight: 500; color: #c4c7c5; padding: 10px 0; border-bottom: 1px solid #444; }
+    td { padding: 13px 0; border-bottom: 1px solid #333; }
+    td:first-child { color: #fff; }
+  </style>
+  <div class="app" id="shot">
+    <div class="bar"><span class="url">files.example.com/drive/folders/<i data-secret>${folderId}</i></span>
+      ${avatar({ tone: ['#f6d2b8', '#e3ad8c', '#c98b67'], hair: '#8a5a2b', bg: '#c9d8f0' })}</div>
+    <div class="crumbs">Shared drives › Example Team › Engineering</div>
+    <table><tr><th>Name</th><th>Date modified</th><th>Owner</th><th>File size</th></tr>
+    ${files.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</table>
+  </div>`;
+  return {
+    html,
+    file: 'files.png',
+    expect: [{ type: 'token', prefix: folderId.slice(0, 6) }],
+    absent: files.map(([name]) => ({ type: 'token', text: name })),
+    faces: 1,
+    hidden: [folderId.slice(4, 16)],
+  };
+}
+
 function photoScene() {
   const html = `<style>
     body { margin: 0; background: #c9b79c; ${FONT} }
@@ -351,6 +394,7 @@ async function main() {
       await terminalScene(),
       await profileScene(),
       teamScene(),
+      filesScene(),
       photoScene(),
     ];
     for (const scene of scenes) {
@@ -375,12 +419,13 @@ async function main() {
         .screenshot({ type: jpeg ? 'jpeg' : 'png', quality: jpeg ? 90 : undefined });
       await writeFile(target, scene.exif ? addExifToJpeg(new Uint8Array(shot), scene.exif) : shot);
       await page.close();
-      if (!jpeg && scene.file !== 'team.png') await copyFile(target, path.join(samples, scene.file));
+      if (SAMPLES.includes(scene.file)) await copyFile(target, path.join(samples, scene.file));
       manifest[scene.file] = {
         words: scene.words ?? '',
         expect: scene.expect,
         hidden: scene.hidden,
         faces: scene.faces ?? null,
+        absent: scene.absent ?? [],
         secrets,
       };
       console.log(`Saved ${path.relative(root, target)}`);

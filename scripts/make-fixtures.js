@@ -322,6 +322,11 @@ function teamScene() {
   };
 }
 
+// A browser's site-information button: a grey circle with two slider marks. Its two dots
+// and lines are arranged like eyes and a mouth, so it tests that icons are not taken for faces.
+const TUNE_ICON = `<svg class="tune" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#3c4043"/>
+  <g stroke="#e3e3e3" stroke-width="2" stroke-linecap="round" fill="none"><path d="M9 12h7M21 20h2"/><circle cx="20" cy="12" r="2.6"/><circle cx="12" cy="20" r="2.6"/><path d="M16 20h-1"/></g></svg>`;
+
 // A dark file browser: a share link with a random folder ID, file names built from words and
 // dates (which must not be mistaken for secrets) and a small account avatar.
 function filesScene() {
@@ -340,6 +345,8 @@ function filesScene() {
     .bar { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: #2b2b2b; }
     .url { flex: 1; padding: 8px 16px; border-radius: 18px; background: #1f1f1f; font-size: 15px; color: #e3e3e3; }
     .bar .avatar { width: 30px; height: 30px; border-radius: 50%; }
+    .nav { color: #9aa0a6; font-size: 20px; letter-spacing: 10px; }
+    .tune { width: 34px; height: 34px; padding: 4px; border: 2px solid #8ab4f8; border-radius: 8px; }
     .crumbs { padding: 22px 28px 10px; font-size: 24px; }
     table { width: calc(100% - 56px); margin: 0 28px 24px; border-collapse: collapse; font-size: 15px; }
     th { text-align: left; font-weight: 500; color: #c4c7c5; padding: 10px 0; border-bottom: 1px solid #444; }
@@ -347,7 +354,7 @@ function filesScene() {
     td:first-child { color: #fff; }
   </style>
   <div class="app" id="shot">
-    <div class="bar"><span class="url">files.example.com/drive/folders/<i data-secret>${folderId}</i></span>
+    <div class="bar"><span class="nav">&larr; &rarr; &#8635;</span>${TUNE_ICON}<span class="url">files.example.com/drive/folders/<i data-secret>${folderId}</i></span>
       ${avatar({ tone: ['#f6d2b8', '#e3ad8c', '#c98b67'], hair: '#8a5a2b', bg: '#c9d8f0' })}</div>
     <div class="crumbs">Shared drives › Example Team › Engineering</div>
     <table><tr><th>Name</th><th>Date modified</th><th>Owner</th><th>File size</th></tr>

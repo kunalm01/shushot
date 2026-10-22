@@ -1,5 +1,6 @@
 import { FaceDetector, FilesetResolver } from '@mediapipe/tasks-vision';
-import { faceCover, suppressOverlaps, tilePlan } from '../lib/geometry.js';
+import { faceCover, iou, suppressOverlaps, tilePlan } from '../lib/geometry.js';
+import { skinShare } from '../lib/image/skin.js';
 
 /**
  * Face detection with MediaPipe's BlazeFace short-range model, which runs on the CPU from
@@ -21,6 +22,9 @@ const MIN_WIDE_CONFIRM = 0.7;
 // The most detector passes one image may take. Small tiles find small faces but multiply
 // quickly on large screenshots, so the smallest sizes are dropped until the scan fits.
 const TILE_BUDGET = 900;
+// A small face with less skin colour than this is reported as possible only: it is most
+// likely an icon whose marks sit like eyes and a mouth.
+const MIN_SKIN = 0.08;
 
 let detectorPromise = null;
 
@@ -74,8 +78,9 @@ function confirm(detector, bitmap, rect, canvas, ctx) {
 }
 
 /**
- * Finds faces in an ImageBitmap. Returns [{ rect, score }] where `rect` is the area to cover
- * (the detector box grown to include hair and chin), in image pixels.
+ * Finds faces in an ImageBitmap. Returns [{ rect, score, colourless }] where `rect` is the
+ * area to cover (the detector box grown to include hair and chin), in image pixels, and
+ * `colourless` marks a small find with almost no skin colour.
  */
 export async function findFaces(bitmap, base) {
   const detector = await loadDetector(base);
@@ -125,5 +130,17 @@ export async function findFaces(bitmap, base) {
   return suppressOverlaps(confirmed, 0.25).map(({ rect, score }) => ({
     rect: faceCover(rect, width, height),
     score,
+    // Only a small find needs the colour check; the full-image pass is reliable on its own.
+    colourless:
+      !hits.some((h) => !h.fromTile && iou(h.rect, rect) > 0.3) &&
+      skinOf(bitmap, rect, canvas, ctx) < MIN_SKIN,
   }));
+}
+
+// Share of skin-coloured pixels inside a detector box.
+function skinOf(bitmap, rect, canvas, ctx) {
+  canvas.width = Math.max(1, Math.round(rect.w));
+  canvas.height = Math.max(1, Math.round(rect.h));
+  ctx.drawImage(bitmap, rect.x, rect.y, rect.w, rect.h, 0, 0, canvas.width, canvas.height);
+  return skinShare(ctx.getImageData(0, 0, canvas.width, canvas.height));
 }

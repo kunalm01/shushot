@@ -44,7 +44,13 @@ async function visual(bitmap) {
   const [faces, codes] = await Promise.allSettled([findFaces(bitmap, BASE), findCodes(bitmap, BASE)]);
   if (faces.status === 'fulfilled') {
     for (const face of faces.value) {
-      findings.push(finding('face', face.rect, face.score, `${Math.round(face.score * 100)}% sure`));
+      if (face.colourless) {
+        findings.push(
+          finding('face', face.rect, Math.min(face.score, 0.45), 'No skin colour, may be an icon'),
+        );
+      } else {
+        findings.push(finding('face', face.rect, face.score, `${Math.round(face.score * 100)}% sure`));
+      }
     }
   } else {
     warnings.push(`Face detection could not run: ${faces.reason?.message ?? faces.reason}`);

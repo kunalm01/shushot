@@ -1277,6 +1277,16 @@ main {
   .masthead #rules-button span {
     display: none;
   }
+  /* The format list and two buttons share one row, which has to fit a 320 px screen. */
+  .export__format {
+    width: 80px;
+  }
+  .export__row > .button {
+    padding-inline: 6px;
+  }
+  .export__row > .button .icon {
+    display: none;
+  }
 }
 
 @media (min-width: 901px) {

@@ -186,6 +186,23 @@ test('a file that will not open does not leave the last screenshot on show', asy
   await expect(page.locator('#canvas')).toBeVisible();
 });
 
+test('the review screen fits a 320 px wide phone', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 320, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await open(page);
+  // Three screenshots, so that every export button is showing.
+  await page.getByRole('button', { name: 'Try sample screenshots' }).click();
+  await waitForAnalysis(page);
+  // A mobile browser widens its layout to fit anything that sticks out.
+  expect(await page.evaluate(() => window.innerWidth)).toBe(320);
+  await context.close();
+});
+
 // MediaPipe's usage logger sends on a one minute timer, so a shorter test cannot see it.
 test('nothing goes to another site, even a minute after analysis', async ({ page, context, baseURL }) => {
   test.setTimeout(150_000);

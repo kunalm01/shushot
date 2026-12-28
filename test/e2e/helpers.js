@@ -18,6 +18,12 @@ export function recordRequests(page) {
   return urls;
 }
 
+/** The recorded requests that went to another site. blob: and data: URLs never leave the page. */
+export function offSite(urls, baseURL) {
+  const { origin } = new URL(baseURL);
+  return urls.filter((url) => !/^(blob|data):/.test(url) && new URL(url).origin !== origin);
+}
+
 /** Waits until every screenshot in the workspace has been analysed. */
 export async function waitForAnalysis(page) {
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');

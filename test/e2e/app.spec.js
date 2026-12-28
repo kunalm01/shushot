@@ -7,6 +7,7 @@ import {
   expectFindings,
   fixture,
   listedFindings,
+  offSite,
   readText,
   recordRequests,
   squash,
@@ -69,8 +70,7 @@ for (const name of ['chat.png', 'terminal.png', 'profile.png', 'team.png', 'file
       expect(uncovered, `uncovered text pixels at ${JSON.stringify(rect)}`).toBe(0);
     }
 
-    const foreign = requests.filter((url) => !url.startsWith(baseURL) && !/^(blob|data):/.test(url));
-    expect(foreign).toEqual([]);
+    expect(offSite(requests, baseURL)).toEqual([]);
   });
 }
 
@@ -171,6 +171,22 @@ test('a batch downloads as one ZIP with every image', async ({ page }) => {
   const names = new TextDecoder().decode(bytes);
   for (const file of ['chat-shushot.png', 'terminal-shushot.png', 'profile-shushot.png'])
     expect(names).toContain(file);
+});
+
+// MediaPipe's usage logger sends on a one minute timer, so a shorter test cannot see it.
+test('nothing goes to another site, even a minute after analysis', async ({ page, context, baseURL }) => {
+  test.setTimeout(150_000);
+  // Stop anything off-site here, so a failing run sends nothing to anyone.
+  await context.route(
+    (url) => offSite([url.href], baseURL).length > 0,
+    (route) => route.abort(),
+  );
+  const requests = recordRequests(page);
+  await open(page);
+  await page.getByRole('button', { name: 'Try sample screenshots' }).click();
+  await waitForAnalysis(page);
+  await page.waitForTimeout(75_000);
+  expect(offSite(requests, baseURL)).toEqual([]);
 });
 
 test('the page carries a strict Content-Security-Policy', async ({ page }) => {

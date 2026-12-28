@@ -43,7 +43,7 @@ Several screenshots can be handled together with the same rules, and downloaded 
 
 ## Privacy
 
-- **No uploads.** Text recognition, face detection and code reading run in your browser, in Web Workers, from files this site serves. The page's Content-Security-Policy (`default-src 'none'`, `connect-src 'self'`) stops it from contacting any other site, so it could not send your images anywhere even if it tried. The end-to-end tests record every request and fail if one leaves the site.
+- **No uploads.** Text recognition, face detection and code reading run in your browser, in Web Workers, from files this site serves. The page's Content-Security-Policy (`default-src 'none'`, `connect-src 'self'`) stops the page from contacting any other site. That policy does not reach into workers, which matters because MediaPipe, the face detection library, sends usage metrics to Google from inside one. The detection worker therefore refuses requests to other sites, so those metrics are never sent. An end-to-end test waits past MediaPipe's one minute timer after an analysis and fails if any request leaves the site.
 - **Flattened pixels.** Covers are painted into a new image, so there is no hidden layer and the covered text is gone. The tests read each export back with OCR and check, pixel by pixel, that every pixel of the sensitive text is covered.
 - **Metadata removed.** Exports are re-encoded from the pixels, which drops EXIF data such as GPS location, camera model and capture time. shushot tells you what the original carried.
 - **Nothing kept.** Images stay in the tab's memory. Only your saved rules and theme go into local storage, and the app works when storage is blocked.

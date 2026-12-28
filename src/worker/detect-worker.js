@@ -1,3 +1,5 @@
+// First, so the guard is in place before any other module can make a request.
+import './net-guard.js';
 import { detectText } from '../lib/detectors/index.js';
 import { TYPES } from '../lib/detectors/types.js';
 import { snippet } from '../lib/format.js';

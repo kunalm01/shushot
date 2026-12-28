@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!--
       The policy allows scripts, styles, fonts, workers, data and the manifest only from this
-      site, so the page cannot send anything anywhere. 'wasm-unsafe-eval' lets the OCR, face
-      and barcode engines compile their WebAssembly; it does not allow JavaScript eval.
+      site, so the page cannot send anything anywhere. It does not cover what runs inside the
+      workers: see src/worker/net-guard.js. 'wasm-unsafe-eval' lets the OCR, face and barcode
+      engines compile their WebAssembly; it does not allow JavaScript eval.
     -->
     <meta
       http-equiv="Content-Security-Policy"
@@ -531,8 +532,8 @@
         </p>
         <ul>
           <li>
-            <strong>No uploads.</strong> A Content-Security-Policy blocks every connection to other sites, so
-            the page could not send your images even if it tried.
+            <strong>No uploads.</strong> A Content-Security-Policy stops the page from contacting other sites,
+            and the detection worker refuses to, so the face library's usage metrics are not sent to Google.
           </li>
           <li>
             <strong>Flattened pixels.</strong> Covered areas are painted into the image itself, with no layer

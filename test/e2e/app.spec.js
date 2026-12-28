@@ -173,6 +173,19 @@ test('a batch downloads as one ZIP with every image', async ({ page }) => {
     expect(names).toContain(file);
 });
 
+test('a file that will not open does not leave the last screenshot on show', async ({ page }) => {
+  await open(page);
+  await page.locator('#file-input').setInputFiles(fixture('chat.png'));
+  await waitForAnalysis(page);
+  await page
+    .locator('#file-input')
+    .setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a png') });
+  await expect(page.locator('#summary')).toContainText("couldn't be read");
+  await expect(page.locator('#canvas')).toBeHidden();
+  await page.getByRole('tab').first().click();
+  await expect(page.locator('#canvas')).toBeVisible();
+});
+
 // MediaPipe's usage logger sends on a one minute timer, so a shorter test cannot see it.
 test('nothing goes to another site, even a minute after analysis', async ({ page, context, baseURL }) => {
   test.setTimeout(150_000);

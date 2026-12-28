@@ -426,7 +426,9 @@ function render() {
       ? 'This is exactly what the export will contain.'
       : ready
         ? 'Click a mark to cover or uncover it. Drag on the image to cover more.'
-        : 'Marks appear here once the screenshot has been read.';
+        : image?.status === 'error'
+          ? 'This screenshot will not be included in downloads.'
+          : 'Marks appear here once the screenshot has been read.';
   document.body.dataset.ready = String(
     state.images.length > 0 && state.images.every((i) => i.status === 'ready' || i.status === 'error'),
   );

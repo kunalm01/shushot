@@ -72,7 +72,9 @@ export function createStrip({ onSelect }) {
           el(
             'span',
             { class: 'thumb__img' },
-            el('img', { src: image.thumb, alt: '', draggable: 'false' }),
+            image.status === 'error' && !image.bitmap
+              ? null
+              : el('img', { src: image.thumb, alt: '', draggable: 'false' }),
             busy ? ring(image.progress ?? 0) : null,
           ),
           el(

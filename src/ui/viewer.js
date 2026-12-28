@@ -146,6 +146,8 @@ export function createViewer({ onToggle, onAddBox, onMoveBox, onRemoveBox, onHot
   function render() {
     const image = activeImage();
     viewer.dataset.view = state.view;
+    // A file that would not open has no pixels, so the previous screenshot must not stay up.
+    frame.hidden = !image?.bitmap;
     if (!image?.bitmap) {
       marks.replaceChildren();
       scan.hidden = true;

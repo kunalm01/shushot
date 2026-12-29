@@ -60,16 +60,16 @@ npm start        # then open http://localhost:8080
 <details>
 <summary>Everything it looks for, privacy checks, shortcuts and tests</summary>
 
-| Category | What | How it is checked |
-|---|---|---|
-| Phone numbers | Indian mobiles and landlines, international numbers | Numbering plans, via libphonenumber-js |
-| Postal codes | Indian PIN, US ZIP, UK postcodes | Address words, a state, or the UK shape |
-| Indian IDs | Aadhaar, PAN, GSTIN, passport, vehicle plates, voter ID | Check digits for Aadhaar and GSTIN, shape rules for the rest |
-| Financial | Card numbers, CVV, IFSC, bank accounts, UPI IDs | Luhn check for cards; accounts need a label |
-| Contact and identity | Emails, dates of birth, your own words | Birth dates need a label |
-| Developer secrets | AWS IDs and keys, API keys, JWTs, private keys, random-looking tokens, IP addresses, secrets in links | Known prefixes, decoded headers, randomness, valid IP ranges |
-| Faces | Photos and avatars | MediaPipe face detector |
-| QR codes and barcodes | Payment, login and tracking codes | The browser's detector, or zxing-wasm |
+| Category              | What                                                                                                  | How it is checked                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Phone numbers         | Indian mobiles and landlines, international numbers                                                   | Numbering plans, via libphonenumber-js                       |
+| Postal codes          | Indian PIN, US ZIP, UK postcodes                                                                      | Address words, a state, or the UK shape                      |
+| Indian IDs            | Aadhaar, PAN, GSTIN, passport, vehicle plates, voter ID                                               | Check digits for Aadhaar and GSTIN, shape rules for the rest |
+| Financial             | Card numbers, CVV, IFSC, bank accounts, UPI IDs                                                       | Luhn check for cards; accounts need a label                  |
+| Contact and identity  | Emails, dates of birth, your own words                                                                | Birth dates need a label                                     |
+| Developer secrets     | AWS IDs and keys, API keys, JWTs, private keys, random-looking tokens, IP addresses, secrets in links | Known prefixes, decoded headers, randomness, valid IP ranges |
+| Faces                 | Photos and avatars                                                                                    | MediaPipe face detector                                      |
+| QR codes and barcodes | Payment, login and tracking codes                                                                     | The browser's detector, or zxing-wasm                        |
 
 **Privacy**
 
@@ -80,17 +80,17 @@ npm start        # then open http://localhost:8080
 
 **Keyboard shortcuts**
 
-| Keys | Action |
-|---|---|
-| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>V</kbd>, <kbd>O</kbd> | Paste or choose images |
-| <kbd>[</kbd> <kbd>]</kbd> | Previous or next screenshot |
-| <kbd>P</kbd> | Review or preview |
-| <kbd>B</kbd> | Add a box; arrows move it, Shift resizes, Delete removes |
-| <kbd>Space</kbd> | Cover or uncover the focused item |
-| <kbd>1</kbd> to <kbd>4</kbd> | Solid, blur, pixelate, label |
-| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Z</kbd>, add <kbd>Shift</kbd> to redo | Undo and redo |
-| <kbd>C</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>S</kbd> | Copy or download |
-| <kbd>?</kbd> | All shortcuts |
+| Keys                                                                    | Action                                                   |
+| ----------------------------------------------------------------------- | -------------------------------------------------------- |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>V</kbd>, <kbd>O</kbd>                 | Paste or choose images                                   |
+| <kbd>[</kbd> <kbd>]</kbd>                                               | Previous or next screenshot                              |
+| <kbd>P</kbd>                                                            | Review or preview                                        |
+| <kbd>B</kbd>                                                            | Add a box; arrows move it, Shift resizes, Delete removes |
+| <kbd>Space</kbd>                                                        | Cover or uncover the focused item                        |
+| <kbd>1</kbd> to <kbd>4</kbd>                                            | Solid, blur, pixelate, label                             |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Z</kbd>, add <kbd>Shift</kbd> to redo | Undo and redo                                            |
+| <kbd>C</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>S</kbd>                 | Copy or download                                         |
+| <kbd>?</kbd>                                                            | All shortcuts                                            |
 
 **Tests** (Node 22, as CI uses)
 

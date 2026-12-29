@@ -18,7 +18,7 @@ flowchart TB
     R --> OUT["5. <b>A new image</b>: covered, metadata removed"]
 ```
 
-**The one design decision that matters:** everything runs on your device, because a tool that hides private data should not ask you to upload it. The text reader, face model and code reader are served by the site itself, about 28 MB the first time, and work offline after that.
+**The one design decision that matters:** everything runs on your device, because a tool that hides private data should not ask you to upload it. The text reader, face model and code reader are served by the site itself, about a 13 MB download the first time, and work offline after that.
 
 ## What it shows
 
@@ -76,7 +76,7 @@ npm start        # then open http://localhost:8080
 - The page's Content-Security-Policy stops it contacting other sites. MediaPipe tries to send usage metrics from a background worker, which that policy does not reach, so the worker refuses requests to other sites.
 - An end-to-end test waits a minute after an analysis and fails if any request left the site.
 - Covers are painted into the pixels of a new image, so there is no layer to peel off. Re-encoding drops EXIF data such as GPS location.
-- Only your saved rules and theme are stored.
+- Screenshots are never stored. Your theme and rules, including words you ask it to hide, are kept in this browser.
 
 **Keyboard shortcuts**
 
@@ -92,7 +92,7 @@ npm start        # then open http://localhost:8080
 | <kbd>C</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>S</kbd> | Copy or download |
 | <kbd>?</kbd> | All shortcuts |
 
-**Tests**
+**Tests** (Node 22, as CI uses)
 
 ```bash
 npm test
